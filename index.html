@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro Timer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      background: #1a1a2e;
+      color: #eee;
+    }
+    .card {
+      background: #16213e;
+      padding: 2rem 3rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    .timer {
+      font-size: 3.5rem;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      margin: 1rem 0 1.5rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .message { font-size: 1.25rem; color: #f39c12; min-height: 1.5rem; margin-bottom: 0.5rem; }
+    .buttons { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+    button {
+      padding: 0.6rem 1.4rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .start { background: #27ae60; color: #fff; font-weight: 600; }
+    .start:hover { background: #2ecc71; }
+    .pause { background: #7f8c8d; color: #fff; }
+    .pause:hover { background: #95a5a6; }
+    .reset { background: #34495e; color: #fff; }
+    .reset:hover { background: #4a6278; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="message" id="message"></div>
+    <div class="timer" id="timer">25:00</div>
+    <div class="buttons">
+      <button class="start" id="start">Start</button>
+      <button class="pause" id="pause">Pause</button>
+      <button class="reset" id="reset">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    // State: total seconds left, and one interval id so we run only one at a time
+    const DEFAULT_MINUTES = 25;
+    let totalSeconds = DEFAULT_MINUTES * 60;
+    let intervalId = null;
+
+    const timerEl = document.getElementById('timer');
+    const messageEl = document.getElementById('message');
+
+    function formatDisplay(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return m + ':' + String(s).padStart(2, '0');
+    }
+
+    function render() {
+      timerEl.textContent = formatDisplay(totalSeconds);
+    }
+
+    function stopInterval() {
+      if (intervalId !== null) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+    }
+
+    function tick() {
+      if (totalSeconds <= 0) {
+        stopInterval();
+        messageEl.textContent = "Time's up!";
+        return;
+      }
+      totalSeconds--;
+      render();
+    }
+
+    document.getElementById('start').onclick = function () {
+      messageEl.textContent = '';
+      stopInterval(); // Ensure only one interval runs (fixes double-start bug)
+      if (totalSeconds > 0) intervalId = setInterval(tick, 1000);
+    };
+
+    document.getElementById('pause').onclick = function () {
+      stopInterval();
+    };
+
+    document.getElementById('reset').onclick = function () {
+      stopInterval();
+      totalSeconds = DEFAULT_MINUTES * 60;
+      messageEl.textContent = '';
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
